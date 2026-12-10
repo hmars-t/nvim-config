@@ -13,6 +13,23 @@ nvim                          # Plugins & LSP-Server installieren sich beim erst
 
 Danach `:checkhealth` ausführen, um fehlende Abhängigkeiten zu sehen.
 
+## Setup auf macOS
+
+```bash
+# 1. Homebrew installieren (fragt auch nach den Xcode Command Line Tools):
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# 2. Neovim + chezmoi:
+brew install neovim chezmoi
+
+# 3. Dotfiles + nvim-Repo + System-Tools in einem Rutsch:
+chezmoi init --apply hmars-t/dotfiles
+```
+
+Nerd-Font: `brew install --cask font-firacode-nerd-font`, dann im Terminal-Programm
+(iTerm2, Ghostty, …) als Schriftart einstellen — auf macOS gibt es keine zentrale
+Monospace-Einstellung wie unter GNOME.
+
 ## Struktur
 
 | Pfad | Inhalt |
