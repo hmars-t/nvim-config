@@ -5,6 +5,9 @@
 return {
   {
     "mason-org/mason.nvim",
+    -- Früher laden (statt erst beim ersten :Mason-Befehl/LSP-Start),
+    -- damit mason/bin (tree-sitter, stylua, shfmt, ...) direkt im PATH liegt.
+    event = "VeryLazy",
     opts = {
       PATH = "prepend",
     },
