@@ -1,6 +1,6 @@
 -- Mason: mason/bin (pyright, ruff, tree-sitter, stylua, ...) in den nvim-PATH aufnehmen.
--- Mason v2 macht das nicht mehr automatisch, aber conform.nvim (ruff format) &
--- nvim-treesitter erwarten die Tools im PATH.
+-- PATH = "prepend" ist auch in Mason v2 der Standard. Das fruehe Laden stellt
+-- sicher, dass conform.nvim und nvim-treesitter die Tools rechtzeitig finden.
 
 return {
   {

@@ -8,16 +8,22 @@ vim.api.nvim_create_autocmd("LspAttach", {
     local opts = { buffer = ev.buf, silent = true }
 
     opts.desc = "Show LSP references"
-    vim.keymap.set("n", "gr", "<cmd>Telescope lsp_references<CR>", opts)
+    vim.keymap.set("n", "gr", function()
+      Snacks.picker.lsp_references()
+    end, opts)
 
     opts.desc = "Go to declaration"
     vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
 
     opts.desc = "Show LSP implementations"
-    vim.keymap.set("n", "gi", "<cmd>Telescope lsp_implementations<CR>", opts)
+    vim.keymap.set("n", "gi", function()
+      Snacks.picker.lsp_implementations()
+    end, opts)
 
     opts.desc = "Show LSP type definitions"
-    vim.keymap.set("n", "gt", "<cmd>Telescope lsp_type_definitions<CR>", opts)
+    vim.keymap.set("n", "gt", function()
+      Snacks.picker.lsp_type_definitions()
+    end, opts)
 
     opts.desc = "Smart rename"
     vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
@@ -26,7 +32,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
     vim.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, opts)
 
     opts.desc = "Buffer diagnostics"
-    vim.keymap.set("n", "<leader>D", "<cmd>Telescope diagnostics bufnr=0<CR>", opts)
+    vim.keymap.set("n", "<leader>D", function()
+      Snacks.picker.diagnostics_buffer()
+    end, opts)
 
     opts.desc = "Line diagnostics"
     vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, opts)

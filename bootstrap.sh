@@ -1,25 +1,102 @@
 #!/usr/bin/env bash
-# Installiert die System-Abhängigkeiten, die diese Neovim-Konfiguration erwartet.
-# Unterstützt: macOS (Homebrew) und Ubuntu/Debian (apt).
-# Für andere Systeme: Paketnamen entsprechend anpassen.
+# Prueft/installiert Voraussetzungen: Homebrew oder Debian/Ubuntu (apt).
+# --check prueft nur, ohne Downloads oder Aenderungen am System.
 
 set -euo pipefail
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
-echo "==> System-Tools installieren ..."
+nvim_supported() {
+  local version
+  version=$(nvim --version 2>/dev/null) || return 1
+  [[ "$version" == *LuaJIT* ]] || return 1
+  [[ "$version" =~ NVIM\ v([0-9]+)\.([0-9]+)\.([0-9]+) ]] || return 1
+  (( BASH_REMATCH[1] > 0 || BASH_REMATCH[2] > 11 || (BASH_REMATCH[2] == 11 && BASH_REMATCH[3] >= 2) ))
+}
+
+node_supported() {
+  local version
+  version=$(node --version 2>/dev/null) || return 1
+  [[ "$version" =~ ^v([0-9]+)\. ]] || return 1
+  (( BASH_REMATCH[1] >= 22 ))
+}
+
+check_requirements() {
+  local tool failed=0
+  for tool in git curl tar unzip rg fd lazygit node npm python3 cc make cmake; do
+    if ! have "$tool"; then
+      echo "Fehlendes Werkzeug: $tool" >&2
+      failed=1
+    fi
+  done
+  if ! nvim_supported; then
+    echo "Neovim >= 0.11.2 mit LuaJIT fehlt oder ist nicht im PATH." >&2
+    failed=1
+  fi
+  if ! node_supported; then
+    echo "Node.js >= 22 wird fuer die Markdown-Werkzeuge benoetigt." >&2
+    failed=1
+  fi
+  if ! python3 -c 'import venv, ensurepip' >/dev/null 2>&1; then
+    echo "Python-Unterstuetzung fuer venv/ensurepip fehlt (Debian/Ubuntu: python3-venv)." >&2
+    failed=1
+  fi
+  return "$failed"
+}
+
+case "${1:-}" in
+  --check) check_requirements; exit $? ;;
+  "") ;;
+  *) echo "Aufruf: $0 [--check]" >&2; exit 2 ;;
+esac
+
+if check_requirements >/dev/null 2>&1; then
+  echo "Neovim-Voraussetzungen sind bereits vorhanden."
+  exit 0
+fi
+
+echo "==> Fehlende Neovim-Voraussetzungen installieren ..."
 
 if have brew; then
-  # --- macOS (Homebrew) ---
-  if ! xcode-select -p >/dev/null 2>&1; then
+  # Homebrew kann auch unter Linux verwendet werden.
+  if [ "$(uname -s)" = Darwin ] && ! xcode-select -p >/dev/null 2>&1; then
     echo "Hinweis: Fuer Treesitter-Parser wird der C-Compiler der Xcode Command Line Tools benoetigt:"
     echo "  xcode-select --install"
+    exit 1
   fi
-  brew install ripgrep fd lazygit ruff
+  packages=()
+  for pair in git:git curl:curl unzip:unzip rg:ripgrep fd:fd lazygit:lazygit python3:python cmake:cmake; do
+    have "${pair%%:*}" || packages+=("${pair#*:}")
+  done
+  if ! have nvim; then
+    packages+=(neovim)
+  elif ! nvim_supported; then
+    if brew list --versions neovim >/dev/null 2>&1; then
+      brew upgrade neovim
+    else
+      packages+=(neovim)
+    fi
+  fi
+  if ! have node || ! have npm; then
+    packages+=(node)
+  elif ! node_supported; then
+    if brew list --versions node >/dev/null 2>&1; then
+      brew upgrade node
+    else
+      packages+=(node)
+    fi
+  fi
+  if have python3 && ! python3 -c 'import venv, ensurepip' >/dev/null 2>&1; then
+    packages+=(python)
+  fi
+  if [ "${#packages[@]}" -gt 0 ]; then
+    brew install "${packages[@]}"
+  fi
 elif have apt-get; then
   # --- Ubuntu/Debian ---
   sudo apt-get update -qq
-  sudo apt-get install -y ripgrep fd-find unzip git curl build-essential cmake
+  sudo apt-get install -y ripgrep fd-find unzip git curl build-essential cmake \
+    neovim nodejs npm python3 python3-pip python3-venv
   # Ubuntu liefert `fd` als `fdfind` — symlink für telescope & co.
   if ! have fd && have fdfind; then
     sudo ln -sf "$(command -v fdfind)" /usr/local/bin/fd
@@ -33,18 +110,22 @@ elif have apt-get; then
       aarch64) LAZYARCH="arm64" ;;
       *) echo "Unbekannte Architektur: $ARCH"; exit 1 ;;
     esac
-    VERSION=$(curl -fsSL https://api.github.com/repos/jesseduffield/lazygit/releases/latest | grep -oP '"tag_name":\s*"\K[^"]+' | sed 's/^v//')
+    VERSION=$(curl -fsSL https://api.github.com/repos/jesseduffield/lazygit/releases/latest \
+      | python3 -c 'import json, sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')
     curl -fsSL "https://github.com/jesseduffield/lazygit/releases/download/v${VERSION}/lazygit_${VERSION}_Linux_${LAZYARCH}.tar.gz" \
       | sudo tar xz -C /usr/local/bin lazygit
   fi
 
-  # ruff via offiziellem Installer (kein apt-Paket).
-  if ! have ruff; then
-    curl -LsSf https://astral.sh/ruff/install.sh | sh
-  fi
+  # Ruff und weitere Sprachwerkzeuge installiert Mason innerhalb von Neovim.
 else
   echo "Weder Homebrew (macOS) noch apt-get (Debian) gefunden."
-  echo "Bitte manuell installieren: ripgrep, fd, lazygit, ruff, einen C-Compiler, unzip, cmake."
+  check_requirements || true
+  exit 1
+fi
+
+if ! check_requirements; then
+  echo "Die Paketquellen liefern eventuell zu alte Versionen. Bitte Neovim/Node.js aktualisieren (siehe README) und erneut ausfuehren." >&2
+  exit 1
 fi
 
 echo ""

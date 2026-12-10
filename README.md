@@ -1,17 +1,44 @@
 # Neovim-Konfiguration (LazyVim)
 
 Persönliche Neovim-IDE auf Basis von [LazyVim](https://lazyvim.org).
-Migriert von der bisherigen Eigenbau-Konfiguration (Backup: siehe unten).
+Die Konfiguration wird in diesem Git-Repository verwaltet. Das separate
+[Dotfiles-Repository](https://github.com/hmars-t/dotfiles) richtet sie mit chezmoi
+ein; es verwaltet die Neovim-Dateien nicht zusätzlich.
 
 ## Setup auf einer neuen Maschine
 
 ```bash
-git clone <repo-url> ~/.config/nvim
-~/.config/nvim/bootstrap.sh   # System-Tools (ripgrep, fd, lazygit, ruff, ...)
-nvim                          # Plugins & LSP-Server installieren sich beim ersten Start automatisch
+nvim_config="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+mkdir -p "$(dirname "$nvim_config")"
+git clone https://github.com/hmars-t/nvim-config.git "$nvim_config"
+bash "$nvim_config/bootstrap.sh"
+nvim
 ```
 
-Danach `:checkhealth` ausführen, um fehlende Abhängigkeiten zu sehen.
+Der Zielordner muss dafür noch frei sein. Eine vorhandene Konfiguration zuerst
+sichern oder, falls sie bereits dieses Repository ist, wie unten synchronisieren.
+
+Plugins und Sprachwerkzeuge werden beim ersten Start bzw. beim Öffnen einer
+entsprechenden Datei installiert. Danach `:checkhealth` ausführen.
+
+Voraussetzungen lassen sich jederzeit ohne Installation prüfen:
+
+```bash
+bash "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/bootstrap.sh" --check
+```
+
+Benötigt werden Neovim >= 0.11.2 mit LuaJIT, Node.js >= 22 mit npm (u. a. für
+Markdown-Werkzeuge), Python 3 mit venv/ensurepip, Git, curl, tar, unzip, ripgrep,
+fd, lazygit sowie C-Compiler, make und cmake. Ruff wird von Mason installiert.
+Das Bootstrap-Skript unterstützt
+Homebrew (macOS/Linux) und apt (Debian/Ubuntu, auch in WSL).
+
+Unter Debian/Ubuntu installiert es die Pakete aus den vorhandenen Paketquellen.
+Liefern diese ein zu altes Neovim oder Node.js, bricht die abschließende Prüfung
+mit einem Hinweis ab. In diesem Fall eine aktuelle
+[Neovim-Version](https://github.com/neovim/neovim/blob/master/INSTALL.md) und
+[Node.js-LTS-Version](https://nodejs.org/en/download) installieren und das Skript
+erneut ausführen. Es werden keine zusätzlichen apt-Repositories eingerichtet.
 
 ## Setup auf macOS
 
@@ -19,16 +46,18 @@ Danach `:checkhealth` ausführen, um fehlende Abhängigkeiten zu sehen.
 # 1. Homebrew installieren (fragt auch nach den Xcode Command Line Tools):
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-# 2. Neovim + chezmoi:
-brew install neovim chezmoi
+# 2. Command Line Tools müssen fertig installiert sein, dann:
+brew install git chezmoi
 
-# 3. Dotfiles + nvim-Repo + System-Tools in einem Rutsch:
+# 3. Dotfiles + nvim-Repo + Neovim und weitere Voraussetzungen:
 chezmoi init --apply hmars-t/dotfiles
+nvim
 ```
 
 Nerd-Font: `brew install --cask font-firacode-nerd-font`, dann im Terminal-Programm
 (iTerm2, Ghostty, …) als Schriftart einstellen — auf macOS gibt es keine zentrale
-Monospace-Einstellung wie unter GNOME.
+Monospace-Einstellung wie unter GNOME. Auf Linux bei Bedarf `wl-clipboard`
+(Wayland) oder `xclip` (X11) für die Systemzwischenablage installieren.
 
 ## Struktur
 
@@ -52,23 +81,57 @@ Weitere Extras lassen sich mit `:LazyExtras` aktivieren.
 
 ## Git-Sync zwischen Maschinen
 
-Config-Änderungen committen und pushen; auf anderen Maschinen `git -C ~/.config/nvim pull`.
-Die `lazy-lock.json` wird committet — dadurch installiert lazy.nvim überall exakt
-die gleichen Plugin-Versionen. Mason (LSP-Server) installiert beim ersten Start
-pro Maschine automatisch nach.
+Änderungen an Lua-Dateien und `lazy-lock.json` in diesem Repository committen
+und pushen. Plugin-Updates bewusst mit `:Lazy update` durchführen, prüfen und
+das geänderte Lockfile ebenfalls committen. Zugangsdaten gehören nicht ins Repo.
 
-### Remote anlegen und pushen
+Auf anderen Maschinen:
 
 ```bash
-cd ~/.config/nvim
-git remote add origin <repo-url-bei-deinem-git-host>
-git push -u origin main
+git -C "${XDG_CONFIG_HOME:-$HOME/.config}/nvim" pull --ff-only
+nvim
 ```
+
+Anschließend `:Lazy restore` ausführen und nach Abschluss Neovim neu starten.
+Das stellt die Plugin-Versionen aus `lazy-lock.json` wieder her. `:Lazy sync`
+aktualisiert Plugins und ist daher kein Ersatz dafür.
+
+Bei `chezmoi apply` wird ein fehlendes Neovim-Repository geklont und das
+Bootstrap-Skript erneut geprüft. Bei erfüllten Voraussetzungen installiert es
+nichts. Das anschließende automatische `git pull --ff-only` wird übersprungen,
+wenn lokale Änderungen, ungepushte Commits oder kein Upstream vorliegen.
+Netzwerk- und Git-Fehler werden angezeigt; andere Dotfiles werden weiter angewendet.
+Auch nach einem automatischen Pull ist `:Lazy restore` nötig, wenn sich das
+Lockfile geändert hat. `chezmoi diff` zeigt die Neovim-Dateien nicht an;
+dafür `git -C "${XDG_CONFIG_HOME:-$HOME/.config}/nvim" diff` verwenden.
+
+Die chezmoi-Skripte unterstützen `XDG_CONFIG_HOME`; optional kann
+`NVIM_REPO_URL` beim Einrichten auf einen eigenen Fork zeigen. Bestehende
+Konfigurationen ohne eigenes Git-Repository werden nicht überschrieben.
+
+Die Reihenfolge beim Veröffentlichen von Änderungen an der Einrichtung ist:
+erst dieses Repository einschließlich `bootstrap.sh` pushen, danach die
+chezmoi-Skripte im Dotfiles-Repository.
+
+## Unterschiede zwischen Maschinen
+
+- **Gemeinsam versionieren:** Lua-Dateien, `lazyvim.json`, `lazy-lock.json` und
+  das Bootstrap-Skript. Gleiche Neovim-Versionen reduzieren weitere Unterschiede.
+- **Pro Maschine installieren:** Plugins, Mason-Werkzeuge und Treesitter-Parser.
+  Daten-, Cache- und State-Verzeichnisse nicht zwischen Betriebssystemen kopieren.
+  Das Lockfile fixiert Plugins, aber keine Neovim-, LSP- oder Formatter-Versionen.
+- **Herdr:** Die Integration aktiviert sich nur mit passender Umgebung und
+  ausführbarem Herdr; andernfalls funktioniert die normale Fensternavigation.
+- **KI:** CodeCompanion wird nur aktiviert, wenn `opencode` im PATH liegt.
+  Chat (`<leader>ac`) und Inline (`<leader>ai`) verwenden OpenCode über ACP.
+  OpenCode separat installieren und pro Maschine anmelden; dessen Konfiguration
+  allein ersetzt keine Authentifizierung. Nach der Installation Neovim neu starten.
+- **Projekte:** Python-Umgebungen und Projektabhängigkeiten jeweils lokal anlegen.
 
 ## Notizen
 
 - **Python-venvs:** Pyright findet externe Pakete (fastapi, sqlalchemy, ...) nur mit
   passendem Interpreter. Pro Komponente ein venv anlegen (`python -m venv .venv`) und
-  per `.pyrightconfig.json` (`venvPath`/`venv`) oder `:PyrightSetPython` setzen.
-- **Rollback zur alten Konfiguration:** `~/.config/nvim.bak-20261210-153952` zurück
-  nach `~/.config/nvim` verschieben.
+  per `pyrightconfig.json` (`venvPath`/`venv`) oder `:VenvSelect` auswählen.
+- **Prüfung nach der Einrichtung:** `:checkhealth`, `:Mason` und eine Datei in den
+  verwendeten Sprachen öffnen. KI und Zwischenablage separat prüfen.

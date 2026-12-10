@@ -5,6 +5,10 @@
 return {
   {
     "olimorris/codecompanion.nvim",
+    -- Ohne OpenCode bleibt Neovim voll nutzbar; kein impliziter Copilot-Fallback.
+    cond = function()
+      return vim.fn.executable("opencode") == 1
+    end,
     dependencies = {
       "nvim-lua/plenary.nvim",
     },
@@ -16,9 +20,12 @@ return {
       { "<leader>ai", ":CodeCompanion<cr>", mode = "v", desc = "AI Prompt on selection" },
     },
     opts = {
-      -- OpenCode als Agent für jeden Chat (Agent Client Protocol)
+      -- Chat und Inline-Prompts verwenden denselben ACP-Agenten.
       interactions = {
         chat = {
+          adapter = "opencode",
+        },
+        inline = {
           adapter = "opencode",
         },
       },
