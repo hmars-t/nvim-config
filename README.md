@@ -40,11 +40,11 @@ Die `lazy-lock.json` wird committet — dadurch installiert lazy.nvim überall e
 die gleichen Plugin-Versionen. Mason (LSP-Server) installiert beim ersten Start
 pro Maschine automatisch nach.
 
-### Push auf das interne GitLab
+### Remote anlegen und pushen
 
 ```bash
 cd ~/.config/nvim
-git remote add origin https://gitlab-extern.atb-potsdam.de/<user>/nvim-config.git
+git remote add origin <repo-url-bei-deinem-git-host>
 git push -u origin main
 ```
 
