@@ -5,6 +5,60 @@ Die Konfiguration wird in diesem Git-Repository verwaltet. Das separate
 [Dotfiles-Repository](https://github.com/hmars-t/dotfiles) richtet sie mit chezmoi
 ein; es verwaltet die Neovim-Dateien nicht zusätzlich.
 
+## Schnellstart: Neovim bedienen
+
+Nach der Installation `nvim` starten und die Erstinstallation der Plugins und
+Sprachwerkzeuge abwarten. Befehle mit `:` werden im Normalmodus eingegeben und
+mit Enter bestätigt. `Esc` führt aus dem Einfügemodus zurück in den Normalmodus;
+`i` beginnt das Einfügen. `<leader>` ist die Leertaste: `<leader>w` bedeutet
+also Leertaste, dann `w`.
+
+| Aktion | Eingabe |
+|---|---|
+| Datei speichern / Neovim verlassen | `<leader>w` / `<leader>q` (oder `:w` / `:q`) |
+| Alle Tastenkürzel nachschlagen | `<leader>` drücken und die Which-Key-Anzeige ansehen |
+| Zwischen Fenstern wechseln | `Strg+h/j/k/l` (links/unten/oben/rechts; ggf. Herdr-Pane) |
+| Zwischen Buffern wechseln / Buffer schließen | `Shift+h/l` / `<leader>bd` |
+| Suche aufheben / in Zwischenablage kopieren | `<leader>nh` / `<leader>y` |
+| LSP-Definition / Referenzen / Umbenennen | `gd` / `gr` / `<leader>rn` (bei aktivem LSP) |
+| Diagnose anzeigen / nächste Diagnose | `<leader>d` / `]d` (bei aktivem LSP) |
+| KI-Chat / Inline-Prompt | `<leader>ac` / `<leader>ai` (nur mit `opencode` im PATH) |
+
+`Strg+R` für die Shell-History und `Strg+T` für die Dateisuche sind **fzf-Befehle
+des Terminals**, keine Neovim-Tastenkürzel. Dafür ist `fzf` separat nötig.
+
+### Die wichtigsten Neovim-Befehle
+
+| Befehl | Zweck |
+|---|---|
+| `:Lazy` | Installierte/konfigurierte Plugins und ihren Status anzeigen |
+| `:Lazy restore` | Plugin-Versionen aus `lazy-lock.json` wiederherstellen (z. B. nach einem Pull) |
+| `:Lazy update` | Plugins bewusst aktualisieren; danach Lockfile prüfen und committen |
+| `:LazyExtras` | Zusätzliche LazyVim-Funktionspakete auswählen |
+| `:Mason` | Externe Sprachwerkzeuge wie LSP-Server, Formatter und Debugger anzeigen |
+| `:checkhealth vim.lsp` | LSP-Status und mögliche Probleme prüfen |
+| `:checkhealth` | Neovim und seine Abhängigkeiten auf Probleme prüfen |
+| `:colorscheme everforest` | Aktives Farbschema bei Bedarf erneut setzen |
+
+### Wie die Teile zusammenspielen
+
+1. `bootstrap.sh` prüft/installiert **Systemvoraussetzungen** (Neovim, Node,
+   Compiler, `fd`, `rg` usw.); mit `--check` prüft es nur. Es installiert weder
+   Plugins noch Powerlevel10k oder `fzf`.
+2. `init.lua` startet `lua/config/lazy.lua`. **lazy.nvim** installiert und lädt
+   Neovim-Plugins, **LazyVim** liefert deren Standardkonfiguration. Eigene
+   Anpassungen stehen in `lua/plugins/` und `lua/config/`.
+3. Ein Plugin kann installiert sein, aber erst bei einem Befehl oder passenden
+   Dateityp **geladen** werden. `lazy-lock.json` hält Plugin-Versionen fest;
+   Plugins selbst liegen lokal unter `~/.local/share/nvim/lazy/`.
+4. **Mason** installiert externe Programme für Neovim, z. B. Pyright oder
+   Formatter, unter `~/.local/share/nvim/mason/`. Mason ist weder der
+   Plugin-Manager noch ein Ersatz für die Build-Systeme CMake oder Meson.
+
+Falls Everforest nicht zu sehen ist, mit `:lua print(vim.fn.stdpath("config"),
+vim.g.colors_name)` prüfen, welche Konfiguration und welches Farbschema Neovim
+tatsächlich geladen hat.
+
 ## Setup auf einer neuen Maschine
 
 ```bash
@@ -49,8 +103,9 @@ erneut ausführen. Es werden keine zusätzlichen apt-Repositories eingerichtet.
 # 2. Command Line Tools müssen fertig installiert sein, dann:
 brew install git chezmoi
 
-# 3. Dotfiles + nvim-Repo + Neovim und weitere Voraussetzungen:
-chezmoi init --apply hmars-t/dotfiles
+# 3. Privates Dotfiles-Repo (GitHub-SSH-Zugang vorher einrichten),
+#    nvim-Repo, Neovim und weitere Voraussetzungen:
+chezmoi init --apply git@github.com:hmars-t/dotfiles.git
 nvim
 ```
 
