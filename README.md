@@ -17,7 +17,7 @@ also Leertaste, dann `w`.
 |---|---|
 | Datei speichern / Neovim verlassen | `<leader>w` / `<leader>q` (oder `:w` / `:q`) |
 | Alle Tastenkürzel nachschlagen | `<leader>` drücken und die Which-Key-Anzeige ansehen |
-| Zwischen Fenstern wechseln | `Strg+h/j/k/l` (links/unten/oben/rechts; ggf. Herdr-Pane) |
+| Zwischen Fenstern wechseln | `Strg+h/j/k/l` (links/unten/oben/rechts; ggf. tmux-Pane) |
 | Zwischen Buffern wechseln / Buffer schließen | `Shift+h/l` / `<leader>bd` |
 | Suche aufheben / in Zwischenablage kopieren | `<leader>nh` / `<leader>y` |
 | LSP-Definition / Referenzen / Umbenennen | `gd` / `gr` / `<leader>rn` (bei aktivem LSP) |
@@ -83,7 +83,7 @@ bash "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/bootstrap.sh" --check
 
 Benötigt werden Neovim >= 0.11.2 mit LuaJIT, Node.js >= 22 mit npm (u. a. für
 Markdown-Werkzeuge), Python 3 mit venv/ensurepip, Git, curl, tar, unzip, ripgrep,
-fd, lazygit sowie C-Compiler, make und cmake. Ruff wird von Mason installiert.
+fd, lazygit, tmux sowie C-Compiler, make und cmake. Ruff wird von Mason installiert.
 Das Bootstrap-Skript unterstützt
 Homebrew (macOS/Linux) und apt (Debian/Ubuntu, auch in WSL).
 
@@ -119,11 +119,39 @@ Monospace-Einstellung wie unter GNOME. Auf Linux bei Bedarf `wl-clipboard`
 | Pfad | Inhalt |
 |---|---|
 | `lua/config/options.lua` | Persönliche Optionen (u. a. 4-Spaces-Indent, relativenumber, scrolloff) |
-| `lua/config/keymaps.lua` | Persönliche Keymaps inkl. Herdr-Terminal-Integration |
+| `lua/config/keymaps.lua` | Persönliche Keymaps inkl. tmux-Terminal-Integration |
 | `lua/config/autocmds.lua` | LSP-Keymaps (Muscle Memory aus der alten Config) |
-| `lua/config/herdr.lua` | Integration des Herdr-Terminal-Multiplexers (portiert) |
+| `lua/config/tmux.lua` | Pane-Navigation und Projektterminals mit tmux |
 | `lua/plugins/` | Eigene Plugin-Spezifikationen (z. B. everforest-Theme) |
 | `lua/config/lazy.lua` | lazy.nvim-Setup + aktivierte LazyVim-Extras |
+
+## Terminal-Workflow mit tmux
+
+`tmux` startet eine neue Sitzung. Mit `tmux attach` lässt sich eine laufende
+Sitzung fortsetzen. `tmux new-session -A -s projektname` öffnet eine benannte
+Sitzung oder setzt sie fort. Der Start erfolgt bewusst manuell.
+
+Die gemeinsame `~/.tmux.conf` verwendet `Ctrl-a` als Präfix:
+
+| Taste | Aktion |
+|---|---|
+| `Ctrl-a c` | Neues Fenster im aktuellen Verzeichnis |
+| `Ctrl-a \|` / `Ctrl-a -` | Pane rechts / darunter öffnen |
+| `Ctrl-h/j/k/l` | Zwischen Neovim-Fenstern und tmux-Panes wechseln |
+| `Ctrl-a h/j/k/l` | Direkt zwischen tmux-Panes wechseln |
+| `Ctrl-a H/J/K/L` | Pane vergrößern |
+| `Ctrl-a d` | Sitzung verlassen; Prozesse laufen weiter |
+| `Ctrl-a s` | Sitzung auswählen |
+| `Ctrl-a r` | tmux-Konfiguration neu laden |
+| `Ctrl-a [` | Kopiermodus; `v` markiert, `y` kopiert |
+
+In Neovim öffnen `<leader>mt` und `<leader>mv` einen tmux-Terminal-Pane
+unterhalb bzw. rechts im aktuellen Neovim-Arbeitsverzeichnis. `<leader>` ist
+die Leertaste. `<leader>va` markiert den gesamten Puffer; `Ctrl-a` wird von
+tmux verwendet. Außerhalb von tmux bleiben die normalen Editor-Tasten aktiv.
+
+Herdr ist für diesen Workflow nicht erforderlich. Bereits laufende
+Herdr-Sitzungen lassen sich separat beenden, sobald ihre Prozesse fertig sind.
 
 ## Aktivierte LazyVim-Extras
 
@@ -175,8 +203,8 @@ chezmoi-Skripte im Dotfiles-Repository.
 - **Pro Maschine installieren:** Plugins, Mason-Werkzeuge und Treesitter-Parser.
   Daten-, Cache- und State-Verzeichnisse nicht zwischen Betriebssystemen kopieren.
   Das Lockfile fixiert Plugins, aber keine Neovim-, LSP- oder Formatter-Versionen.
-- **Herdr:** Die Integration aktiviert sich nur mit passender Umgebung und
-  ausführbarem Herdr; andernfalls funktioniert die normale Fensternavigation.
+- **tmux:** Die Integration aktiviert sich nur innerhalb von tmux; außerhalb
+  funktioniert die normale Fensternavigation. Die tmux-Konfiguration verwaltet das Dotfiles-Repository mit chezmoi.
 - **KI:** CodeCompanion wird nur aktiviert, wenn `opencode` im PATH liegt.
   Chat (`<leader>ac`) und Inline (`<leader>ai`) verwenden OpenCode über ACP.
   OpenCode separat installieren und pro Maschine anmelden; dessen Konfiguration

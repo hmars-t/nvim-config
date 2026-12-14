@@ -2,7 +2,7 @@
 -- Default keymaps: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
 
 local keymap = vim.keymap
-local herdr = require("config.herdr")
+local tmux = require("config.tmux")
 
 -- General
 keymap.set("n", "<leader>nh", ":nohlsearch<CR>", { desc = "Clear search highlights" })
@@ -10,26 +10,26 @@ keymap.set("n", "<leader>w", "<cmd>w<CR>", { desc = "Save file" })
 keymap.set("n", "<leader>q", "<cmd>q<CR>", { desc = "Quit" })
 keymap.set("n", "<C-a>", "gg<S-v>G", { desc = "Select all" })
 
--- Window navigation (falls back to Herdr panes when no vim window in that direction)
+-- Window navigation (falls back to tmux panes when no vim window in that direction)
 for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
   keymap.set("n", "<C-" .. key .. ">", function()
     local window = vim.api.nvim_get_current_win()
     vim.cmd.wincmd(key)
     if vim.api.nvim_get_current_win() == window then
-      herdr.focus(direction)
+      tmux.focus(direction)
     end
-  end, { desc = "Go to " .. direction .. " window or Herdr pane" })
+  end, { desc = "Go to " .. direction .. " window or tmux pane" })
 end
 
--- Herdr terminal integration
-if herdr.active then
+-- tmux terminal integration
+if tmux.active then
   keymap.set("n", "<leader>mt", function()
-    herdr.terminal("down")
-  end, { desc = "Open Herdr terminal below" })
+    tmux.terminal("down")
+  end, { desc = "Open tmux terminal below" })
   keymap.set("n", "<leader>mv", function()
-    herdr.terminal("right")
-  end, { desc = "Open Herdr terminal to the right" })
-  -- Ctrl+A is the Herdr prefix.
+    tmux.terminal("right")
+  end, { desc = "Open tmux terminal to the right" })
+  -- Ctrl+A is the tmux prefix.
   keymap.set("n", "<leader>va", "ggVG", { desc = "Select all" })
 end
 

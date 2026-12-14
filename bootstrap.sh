@@ -23,7 +23,7 @@ node_supported() {
 
 check_requirements() {
   local tool failed=0
-  for tool in git curl tar unzip rg fd lazygit node npm python3 cc make cmake; do
+  for tool in tmux git curl tar unzip rg fd lazygit node npm python3 cc make cmake; do
     if ! have "$tool"; then
       echo "Fehlendes Werkzeug: $tool" >&2
       failed=1
@@ -65,7 +65,7 @@ if have brew; then
     exit 1
   fi
   packages=()
-  for pair in git:git curl:curl unzip:unzip rg:ripgrep fd:fd lazygit:lazygit python3:python cmake:cmake; do
+  for pair in tmux:tmux git:git curl:curl unzip:unzip rg:ripgrep fd:fd lazygit:lazygit python3:python cmake:cmake; do
     have "${pair%%:*}" || packages+=("${pair#*:}")
   done
   if ! have nvim; then
@@ -95,7 +95,7 @@ if have brew; then
 elif have apt-get; then
   # --- Ubuntu/Debian ---
   sudo apt-get update -qq
-  sudo apt-get install -y ripgrep fd-find unzip git curl build-essential cmake \
+  sudo apt-get install -y tmux ripgrep fd-find unzip git curl build-essential cmake \
     neovim nodejs npm python3 python3-pip python3-venv
   # Ubuntu liefert `fd` als `fdfind` — symlink für telescope & co.
   if ! have fd && have fdfind; then
