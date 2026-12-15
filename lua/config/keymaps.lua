@@ -5,6 +5,8 @@ local keymap = vim.keymap
 local tmux = require("config.tmux")
 
 -- General
+-- Allow semicolon to trigger the same mappings as the Space leader.
+keymap.set({ "n", "x", "o" }, ";", "<Space>", { remap = true, desc = "Alternative leader" })
 keymap.set("n", "<leader>nh", ":nohlsearch<CR>", { desc = "Clear search highlights" })
 keymap.set("n", "<leader>w", "<cmd>w<CR>", { desc = "Save file" })
 keymap.set("n", "<leader>q", "<cmd>q<CR>", { desc = "Quit" })

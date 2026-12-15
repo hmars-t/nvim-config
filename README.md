@@ -11,7 +11,9 @@ Nach der Installation `nvim` starten und die Erstinstallation der Plugins und
 Sprachwerkzeuge abwarten. Befehle mit `:` werden im Normalmodus eingegeben und
 mit Enter bestätigt. `Esc` führt aus dem Einfügemodus zurück in den Normalmodus;
 `i` beginnt das Einfügen. `<leader>` ist die Leertaste: `<leader>w` bedeutet
-also Leertaste, dann `w`.
+also Leertaste, dann `w`. Alternativ funktioniert `;` als Präfix für dieselben
+Kürzel, etwa `;w` zum Speichern. Dadurch ersetzt `;` im Normal-, visuellen und
+Operator-pending-Modus seine bisherige Funktion zum Wiederholen der Zeichensuche.
 
 | Aktion | Eingabe |
 |---|---|
