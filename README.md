@@ -10,20 +10,23 @@ ein; es verwaltet die Neovim-Dateien nicht zusätzlich.
 Nach der Installation `nvim` starten und die Erstinstallation der Plugins und
 Sprachwerkzeuge abwarten. Befehle mit `:` werden im Normalmodus eingegeben und
 mit Enter bestätigt. `Esc` führt aus dem Einfügemodus zurück in den Normalmodus;
-`i` beginnt das Einfügen. `<leader>` ist die Leertaste: `<leader>w` bedeutet
-also Leertaste, dann `w`. Alternativ funktioniert `;` als Präfix für dieselben
-Kürzel, etwa `;w` zum Speichern. Dadurch ersetzt `;` im Normal-, visuellen und
+`i` beginnt das Einfügen. `<leader>` ist die Leertaste: `<leader>ff` bedeutet
+also Leertaste, dann `f`, dann `f`. Alternativ funktioniert `;` als Präfix für dieselben
+Kürzel, etwa `;ff` zur Dateisuche. Dadurch ersetzt `;` im Normal-, visuellen und
 Operator-pending-Modus seine bisherige Funktion zum Wiederholen der Zeichensuche.
+
+Für den schrittweisen Umstieg von VS Code: [Spickzettel und Übungen](UMSTIEG.md).
+Mehrteilige Tastenkürzel erlauben eine Pause von bis zu 800 ms zwischen Tasten.
 
 | Aktion | Eingabe |
 |---|---|
-| Datei speichern / Neovim verlassen | `<leader>w` / `<leader>q` (oder `:w` / `:q`) |
+| Datei speichern / Fenster schließen | `Strg+s` / `:q` (alle Fenster: `:qa`) |
 | Alle Tastenkürzel nachschlagen | `<leader>` drücken und die Which-Key-Anzeige ansehen |
 | Zwischen Fenstern wechseln | `Strg+h/j/k/l` (links/unten/oben/rechts; ggf. tmux-Pane) |
 | Zwischen Buffern wechseln / Buffer schließen | `Shift+h/l` / `<leader>bd` |
-| Suche aufheben / in Zwischenablage kopieren | `<leader>nh` / `<leader>y` |
-| LSP-Definition / Referenzen / Umbenennen | `gd` / `gr` / `<leader>rn` (bei aktivem LSP) |
-| Diagnose anzeigen / nächste Diagnose | `<leader>d` / `]d` (bei aktivem LSP) |
+| Suche aufheben / in Zwischenablage kopieren | `Esc` / `<leader>y` |
+| LSP-Definition / Referenzen / Umbenennen | `gd` / `gr` / `<leader>cr` (bei aktivem LSP) |
+| Diagnose anzeigen / nächste Diagnose | `<leader>cd` / `]d` |
 | KI-Chat / Inline-Prompt | `<leader>ac` / `<leader>ai` (nur mit `opencode` im PATH) |
 
 `Strg+R` für die Shell-History und `Strg+T` für die Dateisuche sind **fzf-Befehle
@@ -39,6 +42,8 @@ des Terminals**, keine Neovim-Tastenkürzel. Dafür ist `fzf` separat nötig.
 | `:LazyExtras` | Zusätzliche LazyVim-Funktionspakete auswählen |
 | `:Mason` | Externe Sprachwerkzeuge wie LSP-Server, Formatter und Debugger anzeigen |
 | `:checkhealth vim.lsp` | LSP-Status und mögliche Probleme prüfen |
+| `<leader>rs` | LSP neu starten (`:lsp restart` ab Neovim 0.13, sonst `:LspRestart`) |
+| `:Tutor` | Eingebauten interaktiven Neovim-Kurs starten |
 | `:checkhealth` | Neovim und seine Abhängigkeiten auf Probleme prüfen |
 | `:colorscheme everforest` | Aktives Farbschema bei Bedarf erneut setzen |
 
@@ -116,13 +121,21 @@ Nerd-Font: `brew install --cask font-firacode-nerd-font`, dann im Terminal-Progr
 Monospace-Einstellung wie unter GNOME. Auf Linux bei Bedarf `wl-clipboard`
 (Wayland) oder `xclip` (X11) für die Systemzwischenablage installieren.
 
+Das Bootstrap-Skript erkennt Homebrew auch unter `/opt/homebrew` (Apple Silicon)
+und `/usr/local` (Intel), wenn dessen Pfad in der nichtinteraktiven chezmoi-Shell
+noch fehlt. Homebrew und die Xcode Command Line Tools müssen bereits eingerichtet
+sein. macOS verwendet automatisch `pbcopy`/`pbpaste` für die Zwischenablage.
+Für `Alt+j/k` muss das Terminal die Option-Taste als Alt/Meta senden.
+OpenCode wird separat installiert und pro Maschine angemeldet; ohne OpenCode
+bleibt die übrige Neovim-Einrichtung nutzbar.
+
 ## Struktur
 
 | Pfad | Inhalt |
 |---|---|
 | `lua/config/options.lua` | Persönliche Optionen (u. a. 4-Spaces-Indent, relativenumber, scrolloff) |
 | `lua/config/keymaps.lua` | Persönliche Keymaps inkl. tmux-Terminal-Integration |
-| `lua/config/autocmds.lua` | LSP-Keymaps (Muscle Memory aus der alten Config) |
+| `lua/config/autocmds.lua` | Versionsabhängiger LSP-Neustart; übrige LSP-Keymaps kommen von LazyVim |
 | `lua/config/tmux.lua` | Pane-Navigation und Projektterminals mit tmux |
 | `lua/plugins/` | Eigene Plugin-Spezifikationen (z. B. everforest-Theme) |
 | `lua/config/lazy.lua` | lazy.nvim-Setup + aktivierte LazyVim-Extras |

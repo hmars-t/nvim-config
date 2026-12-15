@@ -37,4 +37,4 @@ opt.clipboard:append("unnamedplus")
 
 -- Performance & timeouts
 opt.updatetime = 250
-opt.timeoutlen = 300
+opt.timeoutlen = 800 -- Allow time to learn multi-key mappings.

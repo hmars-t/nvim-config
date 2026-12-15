@@ -6,6 +6,17 @@ set -euo pipefail
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
+# chezmoi scripts can run before a macOS login shell has loaded Homebrew's PATH.
+if ! have brew && [ "$(uname -s)" = Darwin ]; then
+  for nvim_brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [ -x "$nvim_brew" ]; then
+      eval "$("$nvim_brew" shellenv)"
+      break
+    fi
+  done
+  unset nvim_brew
+fi
+
 nvim_supported() {
   local version
   version=$(nvim --version 2>/dev/null) || return 1

@@ -7,9 +7,8 @@ local tmux = require("config.tmux")
 -- General
 -- Allow semicolon to trigger the same mappings as the Space leader.
 keymap.set({ "n", "x", "o" }, ";", "<Space>", { remap = true, desc = "Alternative leader" })
-keymap.set("n", "<leader>nh", ":nohlsearch<CR>", { desc = "Clear search highlights" })
-keymap.set("n", "<leader>w", "<cmd>w<CR>", { desc = "Save file" })
-keymap.set("n", "<leader>q", "<cmd>q<CR>", { desc = "Quit" })
+-- Keep LazyVim's window, session and notification prefixes available.
+-- Ctrl+S saves; Esc clears search highlighting; :q closes a window.
 keymap.set("n", "<C-a>", "gg<S-v>G", { desc = "Select all" })
 
 -- Window navigation (falls back to tmux panes when no vim window in that direction)
@@ -41,8 +40,7 @@ keymap.set("n", "<S-Down>", ":resize +2<CR>", { desc = "Increase window height" 
 keymap.set("n", "<S-Left>", ":vertical resize -2<CR>", { desc = "Decrease window width" })
 keymap.set("n", "<S-Right>", ":vertical resize +2<CR>", { desc = "Increase window width" })
 
--- Buffer navigation (LazyVim already maps <S-h>/<S-l> the same way)
-keymap.set("n", "<leader>bd", "<cmd>bprevious | bdelete #<CR>", { desc = "Delete current Buffer (preserve split)" })
+-- Keep LazyVim's buffer deletion (Snacks.bufdelete), which preserves splits.
 
 -- Keep cursor centered during half-page scrolling and search
 keymap.set("n", "<C-d>", "<C-d>zz")
